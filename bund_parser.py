@@ -66,13 +66,20 @@ def locate_tree(data):
     if not 0 < count <= 64 or 0x270 + 24 * count > len(data):
         raise ParseError("Invalid region table size")
     regions = []
+    occupied = []
     for index in range(count):
         entry = 0x270 + 24 * index
         start, size, flags, tag = struct.unpack_from("<QQI4s", data, entry)
         if start > len(data) or size > len(data) - start:
             raise ParseError(f"Region at {entry:#x} exceeds bundle")
+        if size:
+            occupied.append((start, start + size, entry))
         if tag == b"ldbu":
             regions.append((entry, start, start + size))
+    occupied.sort()
+    for left, right in zip(occupied, occupied[1:]):
+        if left[1] > right[0]:
+            raise ParseError(f"Overlapping regions at {left[2]:#x} and {right[2]:#x}")
     if len(regions) != 1:
         raise ParseError("Expected one ubdl region")
     entry, start, end = regions[0]

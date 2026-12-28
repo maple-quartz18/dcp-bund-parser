@@ -1,3 +1,4 @@
+import json, subprocess, sys, tempfile
 import os,struct,unittest,pathlib,uuid
 from bund_parser import parse, node, macho, ParseError
 
@@ -55,6 +56,29 @@ class Tests(unittest.TestCase):
         struct.pack_into('<Q', b, 0x278, 0x1b00)
         with self.assertRaisesRegex(ParseError, 'found 2'):
             parse(b)
+
+    def test_overlapping_regions(self):
+        b = sample()
+        struct.pack_into('<I', b, 0x14, 2)
+        struct.pack_into('<QQI4s', b, 0x288, 0x600, 0x100, 0, b'test')
+        with self.assertRaisesRegex(ParseError, 'Overlapping regions'):
+            parse(b)
+
+    def test_cli_output_and_failure(self):
+        script = pathlib.Path(__file__).with_name('bund_parser.py')
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / 'input.bin'
+            path.write_bytes(sample())
+            command = [sys.executable, str(script), str(path)]
+            result = subprocess.run(command, capture_output=True, text=True, check=True)
+            report = json.loads(result.stdout)
+            self.assertEqual(report['configuration_region']['offset'], 0x500)
+            self.assertEqual(report['components'][0]['name'], 'dcp')
+            path.write_bytes(b'invalid')
+            failure = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(failure.returncode, 1)
+            self.assertIn('DNUB', failure.stderr)
+            self.assertEqual(failure.stdout, '')
 
     def test_actual_sample_if_available(self):
         sample_path = os.environ.get('DCP_BUND_SAMPLE')
