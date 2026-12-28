@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Inspect decompressed Apple BUND images without modifying their contents."""
+from img4_input import read_bundle
+
 import argparse, hashlib, json, pathlib, re, struct, sys, uuid
 
 class ParseError(ValueError): pass
@@ -133,9 +135,9 @@ def parse(data):
     return {'sha256':hashlib.sha256(data).hexdigest(),'size':len(data),'configuration_region':{'entry_offset':entry,'offset':region_start,'end_exclusive':region_end},'tree_offset':root['offset'],'tree_end':end,'components':components,'version_strings':strings}
 
 def main():
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('input',type=pathlib.Path,help='decompressed BUND binary');a.add_argument('-o','--output',type=pathlib.Path);args=a.parse_args()
-    try: result=parse(args.input.read_bytes());out=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
-    except (OSError,ParseError,struct.error) as e:print(f'error: {e}',file=sys.stderr);return 1
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('input',type=pathlib.Path,help='BUND binary or DCP IMG4/IM4P');a.add_argument('-o','--output',type=pathlib.Path);args=a.parse_args()
+    try: result=parse(read_bundle(args.input));out=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
+    except (OSError,ValueError,struct.error) as e:print(f'error: {e}',file=sys.stderr);return 1
     if args.output:args.output.write_text(out,encoding='utf-8')
     else:sys.stdout.write(out)
     return 0

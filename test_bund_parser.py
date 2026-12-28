@@ -77,7 +77,7 @@ class Tests(unittest.TestCase):
             path.write_bytes(b'invalid')
             failure = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(failure.returncode, 1)
-            self.assertIn('DNUB', failure.stderr)
+            self.assertIn('DER', failure.stderr)
             self.assertEqual(failure.stdout, '')
 
     def test_actual_sample_if_available(self):

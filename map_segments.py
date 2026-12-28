@@ -4,6 +4,7 @@ import struct
 from pathlib import Path
 
 from bund_parser import parse
+from img4_input import read_bundle
 
 KEYS = {
     "__TEXT": "TEXT", "__DATA": "DATA", "__DATA_CONST": "DATA_CONST",
@@ -34,7 +35,7 @@ def log_ranges(data, region, specs):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("input", type=Path)
-    data = cli.parse_args().input.read_bytes()
+    data = read_bundle(cli.parse_args().input)
     report = parse(data)
     regions = []
     for index in range(struct.unpack_from("<I", data, 0x14)[0]):
