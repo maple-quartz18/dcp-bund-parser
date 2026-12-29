@@ -25,3 +25,12 @@ To reproduce the system inventory on macOS:
 ioreg -p IODeviceTree -l -w0
 ioreg -r -c RTBuddy -d 1 -l -w0
 ```
+
+## Related hardware research
+
+- [Aurora Silicon GPU hardware matrix](https://github.com/aurora-silicon/hardware-validation/blob/main/gpus.yml) tracks GPU families, firmware support and exposed driver features.
+- [Aurora Silicon J873g hardware validation log](https://github.com/aurora-silicon/hardware-validation/blob/main/evidence/j873g/20261216-wave2-gaps.log) records hardware tests together with their software and firmware versions.
+- [Asahi Linux AGX hardware documentation](https://asahilinux.org/docs/hw/soc/agx/) describes the AGX driver interface and its ARM64 ASC firmware coprocessor.
+- [Apple M6 Neural Engine microarchitecture study](https://751k.github.io/Apple-Neural-Engine-Microarchitecture-Study-M6/) presents independent observations of M6 ANE devices, compiled models and runtime behavior.
+
+These references provide hardware and driver context. They do not establish whether the M6 GPU or ANE control cores implement Armv8 or Armv9.
